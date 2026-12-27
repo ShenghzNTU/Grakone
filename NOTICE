@@ -1,0 +1,21 @@
+Grakone
+Copyright 2026 Grakone contributors
+
+This product includes software adapted from Clarabel.rs
+(https://github.com/oxfordcontrol/Clarabel.rs), licensed under the Apache
+License, Version 2.0. The adapted portions include second-order-cone scaling,
+step-length, complementarity-recovery, and homogeneous initialization logic.
+They have been modified for batched PyTorch and CUDA execution.
+
+This product includes software adapted from cvxpylayers
+(https://github.com/cvxpy/cvxpylayers), licensed under the Apache License,
+Version 2.0. The adapted portions include CVXPY problem compilation, parameter
+validation, batching, and variable extraction logic. They have been modified
+to use Grakone's batched GPU solver and adjoint.
+
+cvxpylayers
+Copyright 2019 A. Agrawal, B. Amos, S. Barratt, S. Boyd, S. Diamond, and
+Z. Kolter
+
+This product includes software developed at Stanford University and Carnegie
+Mellon University.

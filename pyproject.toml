@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "grakone"
+version = "0.2.0"
+description = "PyTorch-native GPU conic optimization solver for Decision-Focused Learning"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+keywords = [
+    "optimization",
+    "conic solver",
+    "GPU",
+    "PyTorch",
+    "decision-focused learning",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# cuDSS factorizes every KKT system, and the extension that calls it is
+# compiled with Ninja on first use.
+dependencies = [
+    "torch>=2.0",
+    "scipy>=1.10",
+    "numpy>=1.20",
+    "nvidia-cudss-cu12>=1.0",
+    "ninja",
+]
+
+[project.optional-dependencies]
+# GrakoneLayer, batch_prob and the CVXPY solver interface. Without it only
+# grakone.solve and grakone.solve_batch on tensors are available.
+cvxpy = ["cvxpy>=1.4"]
+
+[tool.setuptools.packages.find]
+include  = ["grakone*"]
+
+[tool.setuptools.package-data]
+grakone = ["csrc/*.cpp", "csrc/*.cu", "csrc/*.hpp"]

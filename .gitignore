@@ -1,0 +1,23 @@
+# Python, local environments and tests
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Packaging and native builds
+*.egg-info/
+*.egg
+build/
+dist/
+*.so
+*.o
+.ninja_deps
+.ninja_log
+
+# Local settings
+.env
+.idea/
+.vscode/
+*.log
