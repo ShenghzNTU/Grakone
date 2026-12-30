@@ -65,6 +65,16 @@ def _raise_on_failed(statuses, raise_on_error):
             f"available as layer.last_statuses")
 
 
+def _compiled_ids(chain, compose, objects):
+    """Ids of CVXPY variables or parameters in the compiled problem.
+
+    CVXPY gives those declared with attributes, such as ``nonneg=True``, new
+    ids there. ``compose`` names the method of ``chain`` that maps the ids.
+    """
+    mapping = getattr(chain, compose, dict)()
+    return [mapping.get(obj.id, [obj.id])[0] for obj in objects]
+
+
 def _cone_dims_to_specs(cone_dims):
     """Convert cvxpylayers cone_dims dict to grakone cone_specs list.
 
@@ -258,20 +268,23 @@ class GrakoneLayer(torch.nn.Module):
 
         self.param_order = parameters
         self.variables = variables
-        self.var_dict = {v.id for v in self.variables}
 
         # Compile problem (same as cvxpylayers)
-        data, _, _ = problem.get_problem_data(
+        data, chain, _ = problem.get_problem_data(
             solver=cp.SCS, solver_opts={'use_quad_obj': True})
         self.compiler = data[cp.settings.PARAM_PROB]
-        self.param_ids = [p.id for p in self.param_order]
+        self._var_ids = _compiled_ids(
+            chain, "compose_var_id_map", self.variables)
+        self.var_dict = set(self._var_ids)
+        self.param_ids = _compiled_ids(
+            chain, "compose_param_id_map", self.param_order)
         self.cone_dims = dims_to_solver_dict(data["dims"])
         self.cone_specs = _cone_dims_to_specs(self.cone_dims)
 
         # Get problem dimensions
         dummy_params = {}
-        for p in self.param_order:
-            dummy_params[p.id] = np.zeros(p.shape) if p.ndim > 0 else np.array(0.0)
+        for pid, p in zip(self.param_ids, self.param_order):
+            dummy_params[pid] = np.zeros(p.shape) if p.ndim > 0 else np.array(0.0)
         c, _, neg_A, b_dummy = self.compiler.apply_parameters(
             dummy_params, keep_zeros=True)
         self._n = c.shape[0]
@@ -357,7 +370,7 @@ class GrakoneLayer(torch.nn.Module):
         n = self._n
         var_maps = []
 
-        for v in self.variables:
+        for var_id, v in zip(self._var_ids, self.variables):
             shape = v.shape
             size = int(np.prod(shape)) if len(shape) > 0 else 1
 
@@ -369,7 +382,7 @@ class GrakoneLayer(torch.nn.Module):
                 test_x[k] = 1.0
                 sltn = self.compiler.split_solution(
                     test_x, active_vars=self.var_dict)
-                val = sltn[v.id].ravel()
+                val = sltn[var_id].ravel()
                 nonzero_idx = np.nonzero(np.abs(val) > 1e-12)[0]
                 for nz_idx in nonzero_idx:
                     if nz_idx < size:
