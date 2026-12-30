@@ -23,14 +23,16 @@ and second-order cone programming (SOCP) problems.
 
 ## Installation
 
-From the repository root, with Python 3.10+ and CUDA-enabled PyTorch installed:
+From the repository root, with Python 3.10+:
 
 ```bash
 python -m pip install .
 ```
 
 Grakone needs Linux or WSL2, an NVIDIA GPU, a CUDA 12 toolkit with `nvcc`, and
-a C++ compiler such as `g++`. The first solve compiles the CUDA extension.
+a C++ compiler such as `g++`. It runs on CUDA 12 builds of PyTorch, versions
+2.1 to 2.10: an installed one is kept, and pip installs PyTorch 2.10 when there
+is none. The first solve compiles the CUDA extension.
 
 ## Quick Start
 

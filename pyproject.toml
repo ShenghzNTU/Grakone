@@ -25,12 +25,15 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 # cuDSS factorizes every KKT system, and the extension that calls it is
-# compiled with Ninja on first use.
+# compiled with Ninja on first use. Grakone runs on CUDA 12 builds of PyTorch,
+# which on PyPI are torch 2.1 to 2.10. "==2.*" makes pip choose PyTorch before
+# the CUDA libraries, so an installed PyTorch is kept and cuDSS gets the CUDA
+# libraries that match it.
 dependencies = [
-    "torch>=2.0",
+    "torch==2.*,>=2.1,<2.11",
     "scipy>=1.10",
     "numpy>=1.20",
-    "cvxpy>=1.4",
+    "cvxpy>=1.7.5",
     "nvidia-cudss-cu12>=1.0",
     "ninja",
 ]
