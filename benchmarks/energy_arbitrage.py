@@ -3,7 +3,8 @@
 Background: This test case considers an ESS arbitrage problem, where the ESS
 operator aims to charge during low-price periods and discharge during
 high-price periods.
-Objective: Maximize the total profits in a day with a regularization term.
+Objective: Maximize the total profits in a day with a regularization term on
+the charging and discharging power.
 Constraints: Energy balance of an ESS considering its charging and discharging
 efficiency.
 Type: Quadratic program (QP).
@@ -56,5 +57,6 @@ def build_problem():
         charge <= POWER,
         discharge <= POWER,
     ]
-    cost = price @ (charge - discharge) + REGULARIZATION * cp.sum_squares(net)
+    cost = price @ (charge - discharge) + REGULARIZATION * (
+        cp.sum_squares(charge) + cp.sum_squares(discharge))
     return cp.Problem(cp.Minimize(cost), constraints), [price], [charge, discharge]
