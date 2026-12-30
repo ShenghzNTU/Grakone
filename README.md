@@ -26,7 +26,7 @@ and second-order cone programming (SOCP) problems.
 From the repository root, with Python 3.10+ and CUDA-enabled PyTorch installed:
 
 ```bash
-python -m pip install ".[cvxpy]"
+python -m pip install .
 ```
 
 Grakone needs Linux or WSL2, an NVIDIA GPU, a CUDA 12 toolkit with `nvcc`, and

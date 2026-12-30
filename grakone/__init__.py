@@ -18,13 +18,10 @@ from grakone.settings import Settings
 from grakone.solution import Solution
 from grakone import status
 from grakone.status import CenteringFailure, SolverError
-# The differentiable layer needs cvxpy. It has the interface of cvxpylayers'
-# CvxpyLayer and can be imported under that name too.
-try:
-    from grakone.integrations.cvxpylayers_backend import GrakoneLayer
-    CvxpyLayer = GrakoneLayer
-except ImportError:
-    pass
+# GrakoneLayer has the interface of cvxpylayers' CvxpyLayer and can be imported
+# under that name too.
+from grakone.integrations.cvxpylayers_backend import GrakoneLayer
+CvxpyLayer = GrakoneLayer
 
 # Batch problem wrapper
 from grakone.integrations.batch_prob import batch_prob
