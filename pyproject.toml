@@ -28,7 +28,8 @@ classifiers = [
 # compiled with Ninja on first use. Grakone runs on CUDA 12 builds of PyTorch,
 # which on PyPI are torch 2.1 to 2.10. "==2.*" makes pip choose PyTorch before
 # the CUDA libraries, so an installed PyTorch is kept and cuDSS gets the CUDA
-# libraries that match it.
+# libraries that match it. torch 2.7 pins CUDA libraries that no cuda-toolkit
+# release provides together, so pip replaces it.
 dependencies = [
     "torch==2.*,>=2.1,<2.11",
     "scipy>=1.10",
