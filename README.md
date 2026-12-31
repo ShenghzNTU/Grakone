@@ -32,8 +32,11 @@ python -m pip install .
 Grakone needs Linux or WSL2, an NVIDIA GPU with driver 580 or later, and a
 C++ compiler such as `g++`. pip installs the CUDA 13 libraries, cuDSS and the
 CUDA compiler. Grakone runs on CUDA 13 builds of PyTorch: versions 2.11 to
-2.15. pip keeps such an installed PyTorch and installs 2.15 otherwise. The
-first solve compiles the CUDA extension.
+2.15. pip keeps such an installed PyTorch and installs 2.15 otherwise.
+
+The first solve compiles the CUDA extension. This takes about one minute on a
+20-core workstation and several minutes with fewer cores or less memory. Later
+runs load the compiled extension.
 
 ## Quick Start
 

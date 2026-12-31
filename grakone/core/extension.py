@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import contextlib
+import fcntl
 import hashlib
 import os
 from pathlib import Path
 import re
 import shutil
+import sys
 import sysconfig
 import threading
 
@@ -67,23 +69,64 @@ def _use_wheel_compiler(root):
     return [f"-L{links}"]
 
 
-@contextlib.contextmanager
-def _scripts_on_path():
-    """Add this interpreter's scripts to ``PATH`` during the build.
+def _build_directory(name):
+    """Directory in which PyTorch builds the extension ``name``."""
+    import torch
+    from torch.utils import cpp_extension
 
-    pip installs Ninja there, and ``PATH`` has that directory only in an
-    activated environment.
+    root = os.environ.get("TORCH_EXTENSIONS_DIR")
+    if root is None:
+        tag = "py{}{}{}_cu{}".format(
+            sys.version_info.major, sys.version_info.minor,
+            getattr(sys, "abiflags", ""), torch.version.cuda.replace(".", ""))
+        root = os.path.join(cpp_extension.get_default_build_root(), tag)
+    return Path(root) / name
+
+
+def _build_jobs():
+    """Number of source files to compile at once.
+
+    One compiler needs up to 2.3 GiB with PyTorch's headers. One job per
+    3 GiB of available memory, and at most one per CPU, keeps the build
+    within the memory of the machine.
     """
-    path = os.environ.get("PATH")
-    os.environ["PATH"] = os.pathsep.join(
-        filter(None, (path, sysconfig.get_path("scripts"))))
+    cpus = os.cpu_count() or 1
     try:
-        yield
-    finally:
-        if path is None:
-            del os.environ["PATH"]
-        else:
-            os.environ["PATH"] = path
+        text = Path("/proc/meminfo").read_text()
+        available = int(re.search(r"MemAvailable:\s+(\d+) kB", text)[1])
+    except (OSError, TypeError):
+        return cpus
+    return max(1, min(cpus, available // (3 * 1024 ** 2)))
+
+
+@contextlib.contextmanager
+def _build_environment(directory):
+    """Lock ``directory`` for one build and set the variables of the build.
+
+    The lock is released when its process ends, so the lock file that PyTorch
+    leaves in ``directory`` after a build is killed belongs to no running
+    build and is removed; PyTorch would wait for it forever.
+
+    pip installs Ninja next to the interpreter, and ``PATH`` has that
+    directory only in an activated environment. ``MAX_JOBS`` is the number of
+    Ninja jobs.
+    """
+    directory.mkdir(parents=True, exist_ok=True)
+    saved = {name: os.environ.get(name) for name in ("PATH", "MAX_JOBS")}
+    with open(f"{directory}.building", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        (directory / "lock").unlink(missing_ok=True)
+        os.environ["PATH"] = os.pathsep.join(
+            filter(None, (saved["PATH"], sysconfig.get_path("scripts"))))
+        os.environ.setdefault("MAX_JOBS", str(_build_jobs()))
+        try:
+            yield
+        finally:
+            for name, value in saved.items():
+                if value is None:
+                    os.environ.pop(name, None)
+                else:
+                    os.environ[name] = value
 
 
 def _cudss_header_version(root):
@@ -183,8 +226,15 @@ def load_extension():
                 verbose=os.environ.get(
                     "GRAKONE_NATIVE_BUILD_VERBOSE", "0") == "1",
             )
-            with _scripts_on_path():
-                _MODULE = cpp_extension.load(**build)
+            directory = _build_directory(build["name"])
+            with _build_environment(directory):
+                if not (directory / (build["name"] + ".so")).exists():
+                    print("Grakone is compiling its CUDA extension with "
+                          f"{os.environ['MAX_JOBS']} parallel jobs. This "
+                          "happens once and takes a few minutes.",
+                          file=sys.stderr, flush=True)
+                _MODULE = cpp_extension.load(
+                    build_directory=str(directory), **build)
         except _Missing as exc:
             _ERROR = exc
             raise
