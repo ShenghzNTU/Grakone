@@ -129,6 +129,43 @@ def _build_environment(directory):
                     os.environ[name] = value
 
 
+@contextlib.contextmanager
+def _progress(directory, total):
+    """Show on stderr the share of the ``total`` source files compiled.
+
+    Each compiled source file leaves one object file in ``directory``. A
+    terminal gets one line that is updated in place.
+    """
+    terminal = sys.stderr.isatty()
+
+    def report():
+        shown = None
+        while True:
+            finished = stop.wait(0.5)
+            count = min(total, len(list(directory.glob("*.o"))))
+            if count != shown:
+                shown = count
+                filled = 30 * count // total
+                bar = "#" * filled + "-" * (30 - filled)
+                print(("\r" if terminal else "")
+                      + f"  [{bar}] {100 * count // total:3d}%",
+                      end="" if terminal else "\n", file=sys.stderr,
+                      flush=True)
+            if finished:
+                if terminal:
+                    print(file=sys.stderr, flush=True)
+                return
+
+    stop = threading.Event()
+    reporter = threading.Thread(target=report, daemon=True)
+    reporter.start()
+    try:
+        yield
+    finally:
+        stop.set()
+        reporter.join()
+
+
 def _cudss_header_version(root):
     """``CUDSS_VERSION`` of the headers in ``root``: major*10000 + minor*100 + patch."""
     text = (root / "include" / "cudss.h").read_text(errors="replace")
@@ -227,12 +264,16 @@ def load_extension():
                     "GRAKONE_NATIVE_BUILD_VERBOSE", "0") == "1",
             )
             directory = _build_directory(build["name"])
-            with _build_environment(directory):
-                if not (directory / (build["name"] + ".so")).exists():
+            building = not (directory / (build["name"] + ".so")).exists()
+            with contextlib.ExitStack() as stack:
+                stack.enter_context(_build_environment(directory))
+                if building:
                     print("Grakone is compiling its CUDA extension with "
                           f"{os.environ['MAX_JOBS']} parallel jobs. This "
                           "happens once and takes a few minutes.",
                           file=sys.stderr, flush=True)
+                    stack.enter_context(
+                        _progress(directory, len(build["sources"])))
                 _MODULE = cpp_extension.load(
                     build_directory=str(directory), **build)
         except _Missing as exc:
