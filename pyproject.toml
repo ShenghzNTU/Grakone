@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "grakone"
-version = "0.2.0"
+version = "0.2.1"
 description = "PyTorch-native GPU conic optimization solver for Decision-Focused Learning"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -36,7 +36,7 @@ dependencies = [
     "numpy>=1.20",
     "cvxpy>=1.7.5",
     "nvidia-cudss-cu13>=1.0",
-    "cuda-toolkit[nvcc,crt,nvvm,cudart]==13.*",
+    "cuda-toolkit[nvcc,crt,nvvm,cudart,cccl]==13.*",
     "ninja",
 ]
 

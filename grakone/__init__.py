@@ -11,7 +11,7 @@ Supported cones:
     ('q', dim)     — second-order cone (||x[1:]|| <= x[0])
 """
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 from grakone.core.solve import solve, solve_batch
 from grakone.settings import Settings
