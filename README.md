@@ -1,6 +1,7 @@
 # Grakone: A GPU-native differentiable conic solver for decision-focused learning
 
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/grakone)](https://pypi.org/project/grakone/)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue)](https://github.com/ShenghzNTU/Grakone/blob/main/LICENSE)
 
 <div align="justify">
 
@@ -26,7 +27,7 @@ and second-order cone programming (SOCP) problems.
 With Python 3.10+:
 
 ```bash
-python -m pip install .
+pip install grakone
 ```
 
 Grakone needs Linux or WSL2, an NVIDIA GPU with driver 580 or later, and a
@@ -87,11 +88,11 @@ The benchmarks cover three power system operation problems:
 
 | Problem | Type | Forecasted parameter |
 |---|---|---|
-| [Energy storage arbitrage](benchmarks/energy_arbitrage.py) | QP | electricity price |
-| [Multi-period optimal power flow](benchmarks/opf33.py) | SOCP | PV generation |
-| [EV charging station energy management](benchmarks/charging_station.py) | LP | charging load |
+| [Energy storage arbitrage](https://github.com/ShenghzNTU/Grakone/blob/main/benchmarks/energy_arbitrage.py) | QP | electricity price |
+| [Multi-period optimal power flow](https://github.com/ShenghzNTU/Grakone/blob/main/benchmarks/opf33.py) | SOCP | PV generation |
+| [EV charging station energy management](https://github.com/ShenghzNTU/Grakone/blob/main/benchmarks/charging_station.py) | LP | charging load |
 
-See [benchmarks/README.md](benchmarks/README.md) for the usage and data
+See [benchmarks/README.md](https://github.com/ShenghzNTU/Grakone/blob/main/benchmarks/README.md) for the usage and data
 sources.
 
 ## Citation
@@ -108,7 +109,7 @@ sources.
 ## License
 
 This project is licensed under the Apache License 2.0. Please see the
-[LICENSE](LICENSE) file for details.
+[LICENSE](https://github.com/ShenghzNTU/Grakone/blob/main/LICENSE) file for details.
 
 ## Acknowledgments
 
