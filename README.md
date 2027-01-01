@@ -1,5 +1,6 @@
 # Grakone: A GPU-native differentiable conic solver for decision-focused learning
 
+[![arXiv](https://img.shields.io/badge/arXiv-2612.50094-b31b1b)](https://arxiv.org/abs/2612.50094)
 [![PyPI](https://img.shields.io/pypi/v/grakone)](https://pypi.org/project/grakone/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue)](https://github.com/ShenghzNTU/Grakone/blob/main/LICENSE)
 
@@ -98,11 +99,14 @@ sources.
 ## Citation
 
 ```bibtex
-@unpublished{sheng_grakone,
-  title   = {Grakone: A GPU-Native Differentiable Conic Solver for
-             Decision-Focused Learning in Power Systems},
-  author  = {Sheng, Hongzhang and Cao, Tingwei and Xie, Dunjian and Xu, Yan},
-  note    = {Manuscript}
+@misc{sheng2026grakone,
+  title         = {Grakone: A GPU-Native Differentiable Conic Solver for
+                   Decision-Focused Learning in Power Systems},
+  author        = {Sheng, Hongzhang and Cao, Tingwei and Xie, Dunjian and Xu, Yan},
+  year          = {2026},
+  eprint        = {2612.50094},
+  archivePrefix = {arXiv},
+  primaryClass  = {eess.SY}
 }
 ```
 
